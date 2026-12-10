@@ -65,6 +65,7 @@ body {
         radial-gradient(circle at 85% 30%, rgba(6, 182, 212, 0.15), transparent 40%),
         radial-gradient(circle at 50% 80%, rgba(139, 92, 246, 0.15), transparent 40%);
     filter: blur(60px);
+    will-change: transform;
     animation: aurora-shift 15s ease-in-out infinite alternate;
 }
 
@@ -547,8 +548,8 @@ footer {
 /* Animations & Intersection Observer Classes */
 .section-hidden {
     opacity: 0;
-    transform: translateY(30px);
-    transition: opacity 0.8s ease, transform 0.8s ease;
+    transform: translateY(20px);
+    transition: opacity 0.35s ease, transform 0.35s ease;
 }
 
 .section-visible {

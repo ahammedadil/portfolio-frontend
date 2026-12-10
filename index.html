@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://portfolio-backend-qcjm.onrender.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
@@ -32,7 +33,7 @@
 
     <main>
         <!-- Hero Section -->
-        <section id="home" class="hero section-hidden">
+        <section id="home" class="hero section-visible">
             <div class="hero-content">
                 <h1>Hi, I'm <span class="highlight">Ahammed Adil</span></h1>
                 <h2>Full Stack Developer & Tech Enthusiast</h2>
@@ -49,7 +50,7 @@
             <h2 class="section-title">About Me</h2>
             <div class="about-content">
                 <div class="about-photo glass-card">
-                    <img src="photo_2026-04-19_00-05-00.jpg" alt="Ahammed Adil" class="profile-img">
+                    <img src="photo_2026-04-19_00-05-00.jpg" alt="Ahammed Adil" class="profile-img" fetchpriority="high" decoding="async">
                 </div>
                 <div class="about-text glass-card" id="about-content">
 
@@ -173,6 +174,6 @@
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script src="script.js" defer></script>
 </body>
 </html>

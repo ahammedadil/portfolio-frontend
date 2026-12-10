@@ -1,317 +1,336 @@
-document.addEventListener('DOMContentLoaded', () => {
-    // Mobile Menu Toggle
-    const hamburger = document.querySelector('.hamburger');
-    const navLinks = document.querySelector('.nav-links');
-    const navItems = document.querySelectorAll('.nav-links li a');
+const API_BASE = "https://portfolio-backend-qcjm.onrender.com/api";
+const CACHE_PREFIX = "portfolio_cache_";
 
-    hamburger.addEventListener('click', () => {
-        navLinks.classList.toggle('nav-active');
-        // Change icon
-        const icon = hamburger.querySelector('i');
-        if (navLinks.classList.contains('nav-active')) {
-            icon.classList.remove('fa-bars');
-            icon.classList.add('fa-times');
-        } else {
-            icon.classList.remove('fa-times');
-            icon.classList.add('fa-bars');
+// Instant fallback data so visitors never wait on backend cold starts
+const DEFAULT_DATA = {
+    about: {
+        bio: [
+            "I am a developer with 3+ years of coding experience, focused on building and understanding modern web technologies, with a strong curiosity for how systems work at a deeper level. I enjoy exploring the logic behind applications, writing clean code, and continuously improving my technical skills.",
+            "My core experience includes C, C++, HTML, CSS, and JavaScript, and I am currently working towards becoming a full-stack developer. I like turning ideas into functional and user-friendly web projects while keeping the code simple and efficient.",
+            "I actively follow the latest technology trends, tools, and development practices because I believe staying updated is a key part of being a good developer.",
+            "Currently, I am pursuing a BCA degree specializing in AI, ML, and Cloud Computing."
+        ]
+    },
+    skills: [
+        { name: "HTML5", icon: "fab fa-html5" },
+        { name: "CSS3", icon: "fab fa-css3-alt" },
+        { name: "Javascript", icon: "fab fa-js" },
+        { name: "React.js", icon: "fab fa-react" },
+        { name: "Node.js", icon: "fab fa-node-js" },
+        { name: "Express.js", icon: "fas fa-server" },
+        { name: "MongoDB", icon: "fas fa-database" },
+        { name: "Python", icon: "fab fa-python" },
+        { name: "Machine Learning", icon: "fas fa-brain" },
+        { name: "MySQL", icon: "fas fa-database" },
+        { name: "SQL", icon: "fas fa-database" },
+        { name: "YOLO", icon: "fas fa-eye" },
+        { name: "Git", icon: "fab fa-git-alt" },
+        { name: "GIthub", icon: "fab fa-github" },
+        { name: "FastAPI", icon: "fas fa-bolt" },
+        { name: "REST API", icon: "fas fa-plug" }
+    ],
+    projects: [
+        {
+            title: "Personal Portfolio Website",
+            description: "Developed a responsive full-stack portfolio website with a separate admin panel for content management. The website allows administrators to add, edit, and delete projects, skills, and personal information through a secure authentication system. The backend is built with Node.js, Express.js, and MongoDB, while the frontend is deployed separately for high performance.",
+            technology: [
+                "HTML5",
+                "CSS3",
+                "JavaScript",
+                "Node.js",
+                "Express.js",
+                "MongoDB",
+                "JWT Authentication",
+                "REST API",
+                "Git",
+                "GitHub",
+                "Vercel",
+                "Render"
+            ],
+            github: "https://github.com/ahammedadil/portfolio-frontend",
+            liveDemo: "https://ahammed-adil-personal-portfolio.vercel.app/",
+            category: "Full Stack"
         }
-    });
+    ]
+};
 
-    // Close mobile menu when a link is clicked
-    navItems.forEach(item => {
-        item.addEventListener('click', () => {
-            if (navLinks.classList.contains('nav-active')) {
-                navLinks.classList.remove('nav-active');
-                const icon = hamburger.querySelector('i');
-                icon.classList.remove('fa-times');
-                icon.classList.add('fa-bars');
+function readCache(key) {
+    try {
+        const raw = localStorage.getItem(CACHE_PREFIX + key);
+        return raw ? JSON.parse(raw) : null;
+    } catch {
+        return null;
+    }
+}
+
+function writeCache(key, value) {
+    try {
+        localStorage.setItem(CACHE_PREFIX + key, JSON.stringify(value));
+    } catch {
+        // Ignore storage quota or private mode errors
+    }
+}
+
+async function fetchWithTimeout(url, timeoutMs = 35000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+        }
+        return await response.json();
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+function renderAbout(about) {
+    const aboutContent = document.getElementById("about-content");
+    if (!aboutContent || !about || !Array.isArray(about.bio)) return;
+
+    aboutContent.innerHTML = about.bio
+        .map((paragraph) => `<p>${paragraph}</p>`)
+        .join("");
+}
+
+function renderSkills(skills) {
+    const skillsWrapper = document.getElementById("skills-wrapper");
+    if (!skillsWrapper || !Array.isArray(skills)) return;
+
+    skillsWrapper.innerHTML = skills
+        .map(
+            (skill) => `
+                <div class="skill-item glass-card">
+                    <i class="${skill.icon}"></i>
+                    <span>${skill.name}</span>
+                </div>
+            `
+        )
+        .join("");
+}
+
+function renderProjects(projects) {
+    const projectsGrid = document.getElementById("projects-grid");
+    if (!projectsGrid || !Array.isArray(projects)) return;
+
+    projectsGrid.innerHTML = projects
+        .map(
+            (project) => `
+                <div class="project-card glass-card">
+                    <div class="project-info">
+                        <div class="project-badges">
+                            <span class="category-badge">${project.category}</span>
+                        </div>
+                        <h3>${project.title}</h3>
+                        <p>${project.description || "No description available."}</p>
+                        <div class="project-tech">
+                            ${(project.technology || [])
+                                .map((tech) => `<span>${tech}</span>`)
+                                .join("")}
+                        </div>
+                        <div class="project-links" style="display:flex; gap:1rem; margin-top:auto;">
+                            <a href="${project.liveDemo}" class="btn primary-btn small" target="_blank" rel="noopener noreferrer">
+                                View Live Site
+                            </a>
+                            <a href="${project.github}" class="btn secondary-btn small" target="_blank" rel="noopener noreferrer">
+                                <i class="fab fa-github"></i>
+                                GitHub Repo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            `
+        )
+        .join("");
+}
+
+async function loadSection({ key, endpoint, fallback, render }) {
+    const cached = readCache(key);
+    const initialData = cached || fallback;
+    render(initialData);
+
+    try {
+        const freshData = await fetchWithTimeout(`${API_BASE}/${endpoint}`);
+        if (JSON.stringify(freshData) !== JSON.stringify(initialData)) {
+            render(freshData);
+        }
+        writeCache(key, freshData);
+    } catch (error) {
+        console.warn(`Background sync skipped for ${key}:`, error.message);
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    // Mobile Menu Toggle
+    const hamburger = document.querySelector(".hamburger");
+    const navLinks = document.querySelector(".nav-links");
+    const navItems = document.querySelectorAll(".nav-links li a");
+
+    if (hamburger && navLinks) {
+        hamburger.addEventListener("click", () => {
+            navLinks.classList.toggle("nav-active");
+            const icon = hamburger.querySelector("i");
+            if (navLinks.classList.contains("nav-active")) {
+                icon.classList.remove("fa-bars");
+                icon.classList.add("fa-times");
+            } else {
+                icon.classList.remove("fa-times");
+                icon.classList.add("fa-bars");
             }
         });
-    });
+
+        navItems.forEach((item) => {
+            item.addEventListener("click", () => {
+                if (navLinks.classList.contains("nav-active")) {
+                    navLinks.classList.remove("nav-active");
+                    const icon = hamburger.querySelector("i");
+                    icon.classList.remove("fa-times");
+                    icon.classList.add("fa-bars");
+                }
+            });
+        });
+    }
 
     // Intersection Observer for scroll animations
-    const observerOptions = {
-        root: null,
-        rootMargin: '0px',
-        threshold: 0.15
-    };
+    const observer = new IntersectionObserver(
+        (entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("section-visible");
+                    obs.unobserve(entry.target);
+                }
+            });
+        },
+        { root: null, rootMargin: "60px 0px", threshold: 0.01 }
+    );
 
-    const observer = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('section-visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-
-    const sections = document.querySelectorAll('.section-hidden');
-    sections.forEach(section => {
+    document.querySelectorAll(".section-hidden").forEach((section) => {
         observer.observe(section);
     });
 
-    // Active Navigation Link Highlighting
-    const sectionsToTrack = document.querySelectorAll('section');
-    const navAnchors = document.querySelectorAll('.nav-links a');
+    // Active Navigation Link Highlighting & Sticky Navbar (throttled with rAF)
+    const sectionsToTrack = document.querySelectorAll("section");
+    const navAnchors = document.querySelectorAll(".nav-links a");
+    const navbar = document.querySelector(".navbar");
+    let scrollTicking = false;
 
-    window.addEventListener('scroll', () => {
-        let current = '';
-        sectionsToTrack.forEach(section => {
-            const sectionTop = section.offsetTop;
-            const sectionHeight = section.clientHeight;
-            if (pageYOffset >= (sectionTop - sectionHeight / 3)) {
-                current = section.getAttribute('id');
-            }
-        });
+    window.addEventListener(
+        "scroll",
+        () => {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            window.requestAnimationFrame(() => {
+                let current = "";
+                const scrollPos = window.scrollY;
 
-        navAnchors.forEach(a => {
-            a.classList.remove('active');
-            if (a.getAttribute('href').includes(current)) {
-                a.classList.add('active');
-            }
-        });
-        
-        // Sticky Navbar background effect
-        const navbar = document.querySelector('.navbar');
-        if (window.scrollY > 50) {
-            navbar.style.background = 'rgba(3, 10, 22, 0.9)';
-            navbar.style.boxShadow = '0 4px 20px rgba(0, 0, 0, 0.5)';
-        } else {
-            navbar.style.background = 'rgba(3, 10, 22, 0.6)';
-            navbar.style.boxShadow = 'none';
-        }
-    });
-    
-// Contact Form Submission
-    const form = document.querySelector('.contact-form');
-    const popup = document.getElementById('confirmation-popup');
-    const closePopupBtn = document.getElementById('close-popup');
+                sectionsToTrack.forEach((section) => {
+                    const sectionTop = section.offsetTop;
+                    const sectionHeight = section.clientHeight;
+                    if (scrollPos >= sectionTop - sectionHeight / 3) {
+                        current = section.getAttribute("id");
+                    }
+                });
 
-        if (form) {
+                navAnchors.forEach((a) => {
+                    a.classList.remove("active");
+                    if (current && a.getAttribute("href").includes(current)) {
+                        a.classList.add("active");
+                    }
+                });
 
+                if (navbar) {
+                    if (scrollPos > 50) {
+                        navbar.style.background = "rgba(3, 10, 22, 0.9)";
+                        navbar.style.boxShadow = "0 4px 20px rgba(0, 0, 0, 0.5)";
+                    } else {
+                        navbar.style.background = "rgba(3, 10, 22, 0.6)";
+                        navbar.style.boxShadow = "none";
+                    }
+                }
+                scrollTicking = false;
+            });
+        },
+        { passive: true }
+    );
+
+    // Contact Form Submission
+    const form = document.querySelector(".contact-form");
+    const popup = document.getElementById("confirmation-popup");
+    const closePopupBtn = document.getElementById("close-popup");
+
+    if (form) {
         form.addEventListener("submit", async (e) => {
-
             e.preventDefault();
+            const submitBtn = form.querySelector(".submit-btn");
+            const originalText = submitBtn ? submitBtn.textContent : "Send Message";
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = "Sending...";
+            }
 
             const formData = {
-
                 name: document.getElementById("name").value,
-
                 email: document.getElementById("email").value,
-
                 message: document.getElementById("message").value
-
             };
 
             try {
-
-                const response = await fetch("https://portfolio-backend-qcjm.onrender.com/api/contact", {
-
+                const response = await fetch(`${API_BASE}/contact`, {
                     method: "POST",
-
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-
+                    headers: { "Content-Type": "application/json" },
                     body: JSON.stringify(formData)
-
                 });
 
                 if (response.ok) {
-
                     popup.classList.add("active");
-
                     form.reset();
-
                 } else {
-
                     alert("Failed to send message.");
-
                 }
-
             } catch (error) {
-
                 console.error(error);
-
-                alert("Server error.");
-
+                alert("Server error. Please try again in a moment.");
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = originalText;
+                }
             }
-
-        });
-
-    }
-
-    if (closePopupBtn) {
-        closePopupBtn.addEventListener('click', () => {
-            popup.classList.remove('active');
         });
     }
 
-    // Close popup on click outside
-    if (popup) {
-        popup.addEventListener('click', (e) => {
+    if (closePopupBtn && popup) {
+        closePopupBtn.addEventListener("click", () => {
+            popup.classList.remove("active");
+        });
+
+        popup.addEventListener("click", (e) => {
             if (e.target === popup) {
-                popup.classList.remove('active');
+                popup.classList.remove("active");
             }
         });
     }
 
-
-// LOAD PROJECTS FROM BACKEND
-
-
-async function loadProjects() {
-    try {
-        console.log("Loading projects...");
-
-        const response = await fetch("https://portfolio-backend-qcjm.onrender.com/api/projects");
-
-        const projects = await response.json();
-
-        console.log(projects);
-
-        // Find the projects container
-        const projectsGrid = document.getElementById("projects-grid");
-
-        console.log(projectsGrid);
-    
-        projects.forEach(project => {
-
-    projectsGrid.innerHTML += `
-        <div class="project-card glass-card">
-
-            <div class="project-info">
-                <div class="project-badges">
-
-                    <span class="category-badge">
-                        ${project.category}
-                    </span>
-
-                </div>
-
-                <h3>${project.title}</h3>
-
-                <p>${project.description || "No description available."}</p>
-
-                <div class="project-tech">
-
-                    ${project.technology.map(tech => `
-                        <span>${tech}</span>
-                    `).join("")}
-
-                </div>
-                <div class="project-links" style="display:flex; gap:1rem; margin-top:auto;">
-
-                <a href="${project.liveDemo}"
-                class="btn primary-btn small"
-                target="_blank">
-                View Live Site
-                </a>
-
-                <a href="${project.github}"
-                class="btn secondary-btn small"
-                target="_blank">
-
-                <i class="fab fa-github"></i>
-                GitHub Repo
-
-                </a>
-
-            </div>
-
-            </div>
-
-        </div>
-    `;
-
-});
-
-    } catch (error) {
-        console.error("Error:", error);
-    }
-}
-
-loadProjects();
-
-
-// LOAD SKILLS FROM BACKEND
-
-
-async function loadSkills() {
-    try {
-
-        console.log("Loading skills...");
-
-        const response = await fetch("https://portfolio-backend-qcjm.onrender.com/api/skills");
-
-        const skills = await response.json();
-
-        console.log(skills);
-
-        const skillsWrapper = document.getElementById("skills-wrapper");
-
-        skillsWrapper.innerHTML = "";
-
-        skills.forEach(skill => {
-
-            skillsWrapper.innerHTML += `
-                <div class="skill-item glass-card">
-
-                    <i class="${skill.icon}"></i>
-
-                    <span>${skill.name}</span>
-
-                </div>
-            `;
-
-        });
-
-    } catch (error) {
-
-        console.error("Error loading skills:", error);
-
-    }
-}
-
-loadSkills();
-
-
-
-// LOAD ABOUT FROM BACKEND
-
-
-async function loadAbout() {
-    try {
-
-        console.log("Loading about...");
-
-        const response = await fetch("https://portfolio-backend-qcjm.onrender.com/api/about");
-
-        const about = await response.json();
-
-        console.log(about);
-
-        const aboutContent = document.getElementById("about-content");
-
-        aboutContent.innerHTML = "";
-
-        about.bio.forEach(paragraph => {
-
-            aboutContent.innerHTML += `
-                <p>${paragraph}</p>
-            `;
-
-        });
-
-    } catch (error) {
-
-        console.error("Error loading about:", error);
-
-    }
-}
-
-loadAbout();
-
-
-
+    // Render instantly from cache/fallback and sync with backend in parallel
+    Promise.allSettled([
+        loadSection({
+            key: "about",
+            endpoint: "about",
+            fallback: DEFAULT_DATA.about,
+            render: renderAbout
+        }),
+        loadSection({
+            key: "skills",
+            endpoint: "skills",
+            fallback: DEFAULT_DATA.skills,
+            render: renderSkills
+        }),
+        loadSection({
+            key: "projects",
+            endpoint: "projects",
+            fallback: DEFAULT_DATA.projects,
+            render: renderProjects
+        })
+    ]);
 });
