@@ -31,6 +31,20 @@ const DEFAULT_DATA = {
     ],
     projects: [
         {
+            title: "DevSearch – Personalized Learning Platform for CS Students",
+            description: "Developed a personalized learning platform for computer science students featuring role-based learning paths, curated resources, project recommendations, and progress tracking to help developers build skills and achieve their career goals.",
+            technology: [
+                "React.js",
+                "Vite",
+                "JavaScript",
+                "Tailwind CSS"
+            ],
+            github: "https://github.com/ahammedadil/Devsearch.git",
+            liveDemo: "https://devsearch-sandy.vercel.app/",
+            category: "Frontend",
+            createdAt: "2026-12-10T14:17:31.069Z"
+        },
+        {
             title: "Personal Portfolio Website",
             description: "Developed a responsive full-stack portfolio website with a separate admin panel for content management. The website allows administrators to add, edit, and delete projects, skills, and personal information through a secure authentication system. The backend is built with Node.js, Express.js, and MongoDB, while the frontend is deployed separately for high performance.",
             technology: [
@@ -49,7 +63,8 @@ const DEFAULT_DATA = {
             ],
             github: "https://github.com/ahammedadil/portfolio-frontend",
             liveDemo: "https://ahammed-adil-personal-portfolio.vercel.app/",
-            category: "Full Stack"
+            category: "Full Stack",
+            createdAt: "2026-08-16T13:07:04.927Z"
         }
     ]
 };
@@ -114,7 +129,14 @@ function renderProjects(projects) {
     const projectsGrid = document.getElementById("projects-grid");
     if (!projectsGrid || !Array.isArray(projects)) return;
 
-    projectsGrid.innerHTML = projects
+    // Show newest projects first (by createdAt descending, fallback to reverse insertion order)
+    const sortedProjects = [...projects].reverse().sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
+    });
+
+    projectsGrid.innerHTML = sortedProjects
         .map(
             (project) => `
                 <div class="project-card glass-card">
